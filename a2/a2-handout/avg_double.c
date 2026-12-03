@@ -7,7 +7,6 @@ int main() {
     while(1) {
         double out = 0.0;
         int status = read_double_bin(stdin, &out);
-        printf("%f - %d\n", out, status);
         switch (status)
         {
         case 1:
