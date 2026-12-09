@@ -2,7 +2,7 @@ CC?=gcc
 CFLAGS?=-Wextra -Wall -pedantic -std=c99 -g
 LDFLAGS?=-lm
 
-all: sort-example knn-bruteforce knn-svg knn-kdtree knn-genpoints
+all: sort-example knn-bruteforce knn-svg knn-kdtree knn-genpoints knnVerifyResults
 
 sort-example: sort-example.o sort.o
 	$(CC) -o $@ $^ $(LDFLAGS)
@@ -19,13 +19,16 @@ knn-genpoints: knn-genpoints.o io.o
 knn-svg: knn-svg.o io.o util.o kdtree.o sort.o
 	$(CC) -o $@ $^ $(LDFLAGS)
 
+knnVerifyResults: knnVerifyResults.o io.o
+	$(CC) -o $@ $^ $(LDFLAGS)
+
 # A general rule that tells us how to generate an .o file from a .c
 # file.  This cuts down on the boilerplate.
 %.o: %.c
 	$(CC) -c $< $(CFLAGS)
 
 clean:
-	rm -rf sort-example knn-genpoints knn-bruteforce knn-svg knn-kdtree *.o *.dSYM
+	rm -rf sort-example knn-genpoints knn-bruteforce knn-svg knn-kdtree *.o *.dSYM knnVerifyResults
 	rm -rf points queries indexes points.svg
 
 # Testing rules
@@ -42,6 +45,9 @@ queries: knn-genpoints
 
 indexes: points queries knn-bruteforce
 	./knn-bruteforce points queries $(K) indexes
+
+verify: points queries indexes
+	./knnVerifyResults points queries indexes
 
 points.svg: points queries indexes knn-svg
 	./knn-svg points queries indexes > points.svg
