@@ -2,6 +2,7 @@
 #include "io.h"
 #include "util.h"
 #include <stdlib.h>
+#include <unistd.h>
 
 int main(int args, char** argv) {
     if (args != 4) {
@@ -64,9 +65,20 @@ int main(int args, char** argv) {
     }
 
     printf("Data read, checking results...\n");
+    char* progressString = malloc(sizeof(char)*11);
+    progressString[10] = '\0';
+    for (int i = 0; i < 10; i++)
+        progressString[i] = ' ';
+
     for (int query = 0; query < q_n; query++) {
-        // Print progress
-        printf("Progress: [          ] - %d%%\r", query * 100 / q_n); // TODO:
+        // Update progress
+        int progress = query * 100 / q_n;
+        int lastProgress = (query-1) * 100 / q_n;
+        for (int i = lastProgress / 10; i < progress / 10 && i >= 0; i++)
+            progressString[i] = '+';
+        
+        //print progress
+        printf("Progress: [%s] - %d%%\r", progressString, progress);
         fflush(stdout);
 
         // Getting distance threshold
