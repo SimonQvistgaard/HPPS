@@ -19,7 +19,7 @@ knn-genpoints: knn-genpoints.o io.o
 knn-svg: knn-svg.o io.o util.o kdtree.o sort.o
 	$(CC) -o $@ $^ $(LDFLAGS)
 
-knnVerifyResults: knnVerifyResults.o io.o
+knnVerifyResults: knnVerifyResults.o io.o util.o
 	$(CC) -o $@ $^ $(LDFLAGS)
 
 # A general rule that tells us how to generate an .o file from a .c
