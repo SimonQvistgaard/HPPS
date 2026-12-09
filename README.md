@@ -1,1 +1,1 @@
-#test
+This is a repository to manager our groups assigment code, and to make sure we all have the same version. Plus it is easier to share. Brought to you by, High Performance Pizza Slice (HPPS)
