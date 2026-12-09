@@ -43,8 +43,11 @@ points: knn-genpoints
 queries: knn-genpoints
 	./knn-genpoints $(NUM_QUERIES) 2 > queries
 
-indexes: points queries knn-bruteforce
+indexes_brute: points queries knn-bruteforce
 	./knn-bruteforce points queries $(K) indexes
+
+indexes_kdTree: points queries knn-bruteforce
+	./knn-kdtree points queries $(K) indexes
 
 verify: points queries indexes
 	./knnVerifyResults points queries indexes
