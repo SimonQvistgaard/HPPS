@@ -21,7 +21,7 @@ int insert_if_closer(int k, int d,
     return 0;
 
   // maintain ascending order in array
-  for (unsigned int i = k-2; i >= 0; --i) {
+  for (int i = k-2; i >= 0; --i) {
     if (closest[i] == -1)
       continue;
 
