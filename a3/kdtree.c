@@ -26,9 +26,40 @@ struct kdtree {
   struct node* root;
 };
 
+// Environment for sorting indexes by their coordinate on one axis.
+struct sort_env {
+  int d;
+  int axis;
+  const double *points;
+};
+
+static int cmp_indexes(const void *a, const void *b, void *arg) {
+  const struct sort_env *env = arg;
+  int i = *(const int*)a;
+  int j = *(const int*)b;
+  double x = env->points[i*env->d + env->axis];
+  double y = env->points[j*env->d + env->axis];
+  return (x > y) - (x < y);
+}
+
 struct node* kdtree_create_node(int d, const double *points,
                                 int depth, int n, int *indexes) {
-  assert(0);
+  if (n <= 0) {
+    return NULL;
+  }
+
+  int axis = depth % d;
+  struct sort_env env = { d, axis, points };
+  hpps_quicksort(indexes, n, sizeof(int), cmp_indexes, &env);
+
+  int m = n / 2; // median
+
+  struct node *node = malloc(sizeof(struct node));
+  node->point_index = indexes[m];
+  node->axis = axis;
+  node->left  = kdtree_create_node(d, points, depth+1, m, indexes);
+  node->right = kdtree_create_node(d, points, depth+1, n-m-1, indexes+m+1);
+  return node;
 }
 
 struct kdtree *kdtree_create(int d, int n, const double *points) {
@@ -50,7 +81,12 @@ struct kdtree *kdtree_create(int d, int n, const double *points) {
 }
 
 void kdtree_free_node(struct node *node) {
-  assert(0);
+  if (node == NULL) {
+    return;
+  }
+  kdtree_free_node(node->left);
+  kdtree_free_node(node->right);
+  free(node);
 }
 
 void kdtree_free(struct kdtree *tree) {
@@ -61,7 +97,38 @@ void kdtree_free(struct kdtree *tree) {
 void kdtree_knn_node(const struct kdtree *tree, int k, const double* query,
                      int *closest, double *radius,
                      const struct node *node) {
-  assert(0);
+  if (node == NULL) {
+    return;
+  }
+
+  int d = tree->d;
+  const double *points = tree->points;
+
+  insert_if_closer(k, d, points, closest, query, node->point_index);
+
+  // Radius = distance to the most distant point in closest
+  // (infinite while closest is not yet full).
+  *radius = 0;
+  for (int i = 0; i < k; i++) {
+    if (closest[i] == -1) {
+      *radius = INFINITY;
+      break;
+    }
+    double dist = distance(d, &points[closest[i]*d], query);
+    if (dist > *radius) {
+      *radius = dist;
+    }
+  }
+
+  double diff = points[node->point_index*d + node->axis] - query[node->axis];
+
+    const struct node *near = diff >= 0 ? node->left : node->right;
+  const struct node *far  = diff >= 0 ? node->right : node->left;
+
+  kdtree_knn_node(tree, k, query, closest, radius, near);
+  if (*radius > fabs(diff)) {
+    kdtree_knn_node(tree, k, query, closest, radius, far);
+  }
 }
 
 int* kdtree_knn(const struct kdtree *tree, int k, const double* query) {
