@@ -23,6 +23,16 @@ def simuler(k0, par, perioder=PERIODER):
         bane.append(naeste_k(bane[-1], par))
     return bane
 
+def simuler(k0, par, parny, periode, perioder=PERIODER):
+    """Returnér banen k_0, ..., k_perioder."""
+    bane = [k0]
+    for i in range(perioder):
+        if i < periode:
+            bane.append(naeste_k(bane[-1], par))
+        else:
+            bane.append(naeste_k(bane[-1], parny))
+    return bane
+
 
 def lambda_lin(par):
     """Lineariseret konvergensrate: lambda = 1 - G'(k*) = (1-alpha)(n+delta)/(1+n)."""
@@ -39,7 +49,7 @@ def lukket_andel(e):
     return [(t, 1 - e[t + 1] / e[t]) for t in range(len(e) - 1) if abs(e[t]) >= GRAENSE]
 
 
-if __name__ == '__main__':
+if False:
     par = PARAMETRE
     kstar = k_stjerne(par)
     ystar = kstar ** par['alpha']
@@ -80,3 +90,35 @@ if __name__ == '__main__':
     figl.savefig('a2_lukket_andel.png', dpi=150)
 
     plt.show()
+
+if __name__ == '__main__':
+    parny = dict(alpha=1/3, s=0.30, n=0.01, delta=0.05)
+    par = PARAMETRE
+    kstar = k_stjerne(par)
+    kstarny = k_stjerne(parny)
+    ystar = kstar ** par['alpha']
+    ystarny = kstarny **parny['alpha']
+    lam = lambda_lin(par)
+    print(f'k* = {kstar:.4f}, y* = {ystar:.4f}, lambda = {lam:.6f}')
+
+    baner = simuler(kstar, par, parny, 20)
+
+    print(baner)
+    # Figur 1: k_t og y_t
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+    ax1.plot(baner, label=f'k0 = k*')
+    ax2.plot([k ** par['alpha'] for k in baner], label=f'k0 = k*')
+    ax1.axhline(kstar, color='k', ls='--', label='k*')
+    ax2.axhline(ystar, color='k', ls='--', label='y*')
+    ax1.axhline(kstarny, color='k', ls='--', label='k*_ny')
+    ax2.axhline(ystarny, color='k', ls='--', label='y*_ny')
+    ax1.set(title='Kapital pr. arbejder k_t', xlabel='t', ylabel='k_t')
+    ax2.set(title='Output pr. arbejder y_t', xlabel='t', ylabel='y_t')
+    ax1.legend()
+    ax2.legend()
+    fig.tight_layout()
+    fig.savefig('a3_baner.png', dpi=150)
+
+    plt.show()
+
+
